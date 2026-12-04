@@ -246,11 +246,17 @@ public final class AiService {
         int from = Math.max(0, history.size() - 12);
         for (int i = from; i < history.size(); i++) {
             var h = history.get(i).getAsJsonObject();
-            var o = new JsonObject();
-            var role = h.has("role") ? h.get("role").getAsString() : "user";
-            o.addProperty("role", role.equals("assistant") ? "assistant" : "user");
-            o.addProperty("content", content(h));
-            arr.add(o);
+            var role = h.has("role") && h.get("role").getAsString().equals("assistant") ? "assistant" : "user";
+            var text = content(h);
+            var last = arr.get(arr.size() - 1).getAsJsonObject();
+            if (text.isBlank() || arr.size() == 1 && role.equals("assistant")) continue;
+            if (last.get("role").getAsString().equals(role)) last.addProperty("content", last.get("content").getAsString() + "\n\n" + text);
+            else {
+                var o = new JsonObject();
+                o.addProperty("role", role);
+                o.addProperty("content", text);
+                arr.add(o);
+            }
         }
         return arr;
     }

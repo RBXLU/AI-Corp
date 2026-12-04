@@ -136,6 +136,19 @@ public final class Llama {
         return u != null && u.isJsonObject() && u.getAsJsonObject().has("total_tokens") ? u.getAsJsonObject().get("total_tokens").getAsLong() : 0;
     }
 
+    static boolean flatten(JsonArray messages) {
+        var facts = new StringBuilder();
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            var m = messages.get(i).getAsJsonObject();
+            if (m.get("role").getAsString().equals("tool")) facts.insert(0, str(m.get("content")) + "\n");
+            if (m.get("role").getAsString().equals("tool") || m.has("tool_calls")) messages.remove(i);
+        }
+        if (facts.isEmpty()) return false;
+        var last = messages.get(messages.size() - 1).getAsJsonObject();
+        last.addProperty("content", str(last.get("content")) + "\n\n[Tool results]\n" + facts);
+        return true;
+    }
+
     public static long chat(Base b, JsonArray messages, JsonArray tools, Consumer<String> out, BiFunction<String, JsonObject, String> toolExec) throws Exception {
         String url = endpoint(b) + "/v1/chat/completions";
         long total = 0;
@@ -159,6 +172,7 @@ public final class Llama {
                     .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
             if (useTools) {
                 var resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+                if (resp.statusCode() == 400 && tools != null) { flatten(messages); tools = null; continue; }
                 if (resp.statusCode() != 200) throw new IOException("llama-server HTTP " + resp.statusCode() + ": " + resp.body());
                 var j = JsonParser.parseString(resp.body()).getAsJsonObject();
                 total += usage(j);
@@ -182,6 +196,7 @@ public final class Llama {
                 return total;
             }
             var resp = HTTP.send(req, HttpResponse.BodyHandlers.ofLines());
+            if (resp.statusCode() == 400 && flatten(messages)) continue;
             if (resp.statusCode() != 200) throw new IOException("llama-server HTTP " + resp.statusCode() + ": " + String.join("\n", resp.body().toList()));
             for (var it = resp.body().iterator(); it.hasNext(); ) {
                 var line = it.next();

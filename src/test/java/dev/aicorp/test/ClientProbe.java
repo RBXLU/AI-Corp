@@ -97,7 +97,7 @@ public class ClientProbe {
                     d.s.companies.put(c.owner, c);
                     var llama = System.getProperty("aicorp.llama");
                     if (llama != null) Config.LLAMA_SERVER.set(llama);
-                    var base = llama != null ? Llama.base("qwen2.5-0.5b") : Llama.SCRATCH;
+                    var base = llama != null ? Llama.base(System.getProperty("aicorp.base", "qwen2.5-0.5b")) : Llama.SCRATCH;
                     var m = AiService.createModel("SteveGPT", sp.getUUID(), base, "You are cheerful and love redstone.", DcTests.DATASET, 2, dc);
                     m.state = "READY";
                     m.progress = m.total;
@@ -145,6 +145,8 @@ public class ClientProbe {
                 case 210 -> shot("03_site");
                 case 220 -> {
                     ((BrowserScreen) mc.screen).go("steve.ai/chat");
+                    ClientHooks.send("steve.ai", "Hello?");
+                    ClientHooks.pending("steve.ai").status = "error";
                     sendChat("Hi! Who are you and who made you?");
                 }
                 case 222 -> sendChat("What is 17*23?");

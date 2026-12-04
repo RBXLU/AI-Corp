@@ -28,6 +28,7 @@ neoForge {
             sourceSet = sourceSets.test
             systemProperty 'aicorp.probe', 'true'
             if (project.hasProperty('llama')) systemProperty 'aicorp.llama', project.property('llama')
+            if (project.hasProperty('llmBase')) systemProperty 'aicorp.base', project.property('llmBase')
         }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }

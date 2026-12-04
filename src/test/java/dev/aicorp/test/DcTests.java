@@ -219,8 +219,11 @@ public class DcTests {
                     s.tools.add("players");
                     h.assertTrue(AiService.submit(dom, user, ask("Hi! Who are you? Answer in one sentence."), null) == null, "submit");
                     h.assertTrue(AiService.submit(dom, UUID.randomUUID(), ask("What is 17*23? Use the calculator."), null) == null, "submit 2");
+                    var twice = ask("Hi!");
+                    twice.addAll(ask("Tell me about creepers."));
+                    h.assertTrue(AiService.submit(dom, UUID.randomUUID(), twice, null) == null, "submit 3");
                 })
-                .thenWaitUntil(() -> h.assertTrue(d.model(name).requests == 2, "waiting llama replies"))
+                .thenWaitUntil(() -> h.assertTrue(d.model(name).requests == 3, "waiting llama replies"))
                 .thenExecute(() -> AiCorp.LOG.info("Real model tokens: {}", d.model(name).tokens))
                 .thenSucceed();
     }
