@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="GPL-3.0"
+
+[[mods]]
+modId="aicorp"
+version="${version}"
+displayName="AI Corp"
+authors="AI Corp"
+description='''Build datacenters, train your own AI models (up to 1B), run Qwen/Gemma locally via llama.cpp, publish AI websites with chat, API, tools, subscriptions and credits. Integrates a browser into the Mobile Networks phone.'''
+
+[[mixins]]
+config="aicorp.mixins.json"
+
+[[dependencies.aicorp]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.aicorp]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.aicorp]]
+modId="mobilenetworks"
+type="optional"
+versionRange="[4.0,)"
+ordering="NONE"
+side="BOTH"

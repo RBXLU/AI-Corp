@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ANA",
+  "TDT",
+  "ECE"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:amethyst_shard"
+  },
+  "N": {
+   "item": "minecraft:netherite_ingot"
+  },
+  "T": {
+   "item": "aicorp:gpu_tx400"
+  },
+  "D": {
+   "item": "minecraft:diamond_block"
+  },
+  "E": {
+   "item": "minecraft:echo_shard"
+  },
+  "C": {
+   "item": "aicorp:cpu_core64"
+  }
+ },
+ "result": {
+  "id": "aicorp:gpu_tx900",
+  "count": 1
+ }
+}

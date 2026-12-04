@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GPG",
+  "XQX",
+  "GPG"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:gold_ingot"
+  },
+  "P": {
+   "item": "aicorp:psu_800"
+  },
+  "X": {
+   "item": "minecraft:redstone_block"
+  },
+  "Q": {
+   "item": "minecraft:quartz_block"
+  }
+ },
+ "result": {
+  "id": "aicorp:psu_2000",
+  "count": 1
+ }
+}

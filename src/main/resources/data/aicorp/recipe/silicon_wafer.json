@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:quartz"
+  },
+  {
+   "item": "minecraft:sand"
+  },
+  {
+   "item": "minecraft:redstone"
+  }
+ ],
+ "result": {
+  "id": "aicorp:silicon_wafer",
+  "count": 2
+ }
+}

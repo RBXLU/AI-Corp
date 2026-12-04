@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "WWW",
+  "GRG"
+ ],
+ "key": {
+  "W": {
+   "item": "aicorp:silicon_wafer"
+  },
+  "G": {
+   "item": "minecraft:gold_nugget"
+  },
+  "R": {
+   "item": "minecraft:green_dye"
+  }
+ },
+ "result": {
+  "id": "aicorp:ram_16",
+  "count": 1
+ }
+}

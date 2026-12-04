@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ICI",
+  "CXC",
+  "ICI"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "X": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "id": "aicorp:power_inlet",
+  "count": 1
+ }
+}

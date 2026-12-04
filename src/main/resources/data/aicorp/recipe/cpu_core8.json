@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " R ",
+  "GWG",
+  " R "
+ ],
+ "key": {
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "G": {
+   "item": "minecraft:gold_nugget"
+  },
+  "W": {
+   "item": "aicorp:silicon_wafer"
+  }
+ },
+ "result": {
+  "id": "aicorp:cpu_core8",
+  "count": 1
+ }
+}

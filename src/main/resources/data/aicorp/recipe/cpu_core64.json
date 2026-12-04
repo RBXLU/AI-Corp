@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "WDW",
+  "CCC",
+  "WGW"
+ ],
+ "key": {
+  "W": {
+   "item": "aicorp:silicon_wafer"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "C": {
+   "item": "aicorp:cpu_core8"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "aicorp:cpu_core64",
+  "count": 1
+ }
+}

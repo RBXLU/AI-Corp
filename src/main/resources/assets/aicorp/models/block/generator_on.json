@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/orientable",
+ "textures": {
+  "top": "aicorp:block/machine_top",
+  "front": "aicorp:block/generator_front_on",
+  "side": "aicorp:block/machine_side"
+ }
+}

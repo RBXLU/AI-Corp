@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "aicorp:block/assembler_top",
+  "bottom": "aicorp:block/machine_top",
+  "side": "aicorp:block/assembler_side"
+ }
+}

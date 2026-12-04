@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "aicorp:block/cooler_top",
+  "side": "aicorp:block/cooler_side"
+ }
+}

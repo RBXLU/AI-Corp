@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RRR",
+  "RDR",
+  "RRR"
+ ],
+ "key": {
+  "R": {
+   "item": "aicorp:ram_16"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  }
+ },
+ "result": {
+  "id": "aicorp:ram_64",
+  "count": 1
+ }
+}

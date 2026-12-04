@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,on=false": {
+   "model": "aicorp:block/generator"
+  },
+  "facing=north,on=true": {
+   "model": "aicorp:block/generator_on"
+  },
+  "facing=east,on=false": {
+   "model": "aicorp:block/generator",
+   "y": 90
+  },
+  "facing=east,on=true": {
+   "model": "aicorp:block/generator_on",
+   "y": 90
+  },
+  "facing=south,on=false": {
+   "model": "aicorp:block/generator",
+   "y": 180
+  },
+  "facing=south,on=true": {
+   "model": "aicorp:block/generator_on",
+   "y": 180
+  },
+  "facing=west,on=false": {
+   "model": "aicorp:block/generator",
+   "y": 270
+  },
+  "facing=west,on=true": {
+   "model": "aicorp:block/generator_on",
+   "y": 270
+  }
+ }
+}

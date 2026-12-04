@@ -1,0 +1,17 @@
+{
+ "parent": "aicorp:block/cable_core",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ]
+  }
+ }
+}

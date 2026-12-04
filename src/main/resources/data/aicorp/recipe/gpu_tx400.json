@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GDG",
+  "TXT",
+  "WRW"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:gold_ingot"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "T": {
+   "item": "aicorp:gpu_tx100"
+  },
+  "X": {
+   "item": "minecraft:redstone_block"
+  },
+  "W": {
+   "item": "aicorp:silicon_wafer"
+  },
+  "R": {
+   "item": "minecraft:repeater"
+  }
+ },
+ "result": {
+  "id": "aicorp:gpu_tx400",
+  "count": 1
+ }
+}
