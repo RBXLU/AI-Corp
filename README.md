@@ -1,119 +1,121 @@
 # AI Corp — NeoForge 1.21.1
 
-Мод про свою AI-компанию: строишь датацентр, собираешь серверы, обучаешь модель до 1B параметров, публикуешь её на сайте с чатом, API и подписками. Модели (Qwen, Gemma) реально запускаются локально через llama.cpp.
+Run your own AI company: build a datacenter, assemble servers, train a model of up to 1B parameters and publish it on a website with chat, an API and subscriptions. The models (Qwen, Gemma) really run locally through llama.cpp.
 
-| Телефон Mobile Networks | Чат с Qwen2.5 0.5B |
+| Mobile Networks phone | Chat with Qwen2.5 0.5B |
 |---|---|
 | ![](docs/01_phone_home.png) | ![](docs/04_chat.png) |
-| **Контроллер датацентра** | **Конструктор сайта** |
+| **Datacenter controller** | **Site studio** |
 | ![](docs/08_controller.png) | ![](docs/06_studio.png) |
 
-## Установка
+## Installation
 
-1. `aicorp-neoforge-1.21.1-1.0.0.jar` в `mods/` (на сервере и у клиентов).
-2. Скачайте llama.cpp: https://github.com/ggml-org/llama.cpp/releases (архив под свою ОС, внутри есть `llama-server`).
-3. В `config/aicorp-common.toml` укажите путь:
+1. Put `aicorp-neoforge-1.21.1-1.0.0.jar` into `mods/` (on the server and on every client).
+2. Download llama.cpp: https://github.com/ggml-org/llama.cpp/releases (the archive for your OS contains `llama-server`).
+3. Set the path in `config/aicorp-common.toml`:
    ```toml
    [llama]
    llamaServer = "C:/llama.cpp/llama-server.exe"
    ```
-   Если `llama-server` лежит в PATH, ничего менять не нужно.
-4. Веса базовых моделей мод скачивает сам с Hugging Face при первом обучении (в `aicorp/models/`).
+   If `llama-server` is on your PATH, you don't need to change anything.
+4. The mod downloads base model weights from Hugging Face on the first training run (into `aicorp/models/`).
 
-Без llama.cpp работает только базовая модель «NGram (с нуля)»: она обучается прямо в игре на тексте ваших книг.
+Without llama.cpp only the "NGram (from scratch)" base works: it trains right in the game on the text of your books.
 
-## Датацентр
+## Datacenter
 
-| Блок | Назначение |
+| Block | Purpose |
 |---|---|
-| Контроллер датацентра | Мозг ДЦ: статистика, обучение моделей, книги-датасет |
-| Серверная стойка | 4 слота под серверы (блейды) |
-| Стол сборки серверов | Корпус + ЦП + ОЗУ + SSD + БП + 1–2 GPU → сервер |
-| Блок охлаждения | Снимает 150 тепла/тик. У воды ×1.5, у льда ×2, у плотного льда ×2.5, у синего ×3 |
-| Силовой ввод | Принимает FE от генератора или любого мода (Mekanism, Thermal и т.д.) |
-| Дизель-генератор | Сжигает топливо, отдаёт 120 FE/t в соседние блоки |
-| Сетевой кабель | Соединяет всё с контроллером |
+| Datacenter Controller | The brain of the DC: stats, model training, dataset books |
+| Server Rack | 4 slots for server blades |
+| Server Assembly Bench | Chassis + CPU + RAM + SSD + PSU + 1–2 GPUs → server |
+| Cooling Unit | Removes 150 heat/tick. Water nearby ×1.5, ice ×2, packed ice ×2.5, blue ice ×3 |
+| Power Inlet | Accepts FE from the generator or any mod (Mekanism, Thermal, etc.) |
+| Diesel Generator | Burns fuel and pushes 120 FE/t into adjacent blocks |
+| Network Cable | Connects everything to the controller |
 
-Механики:
-- Все блоки ДЦ должны быть соединены (соседство или кабель) с одним контроллером.
-- Мощность сборки ограничена БП: слабый БП не потянет две TX-900.
-- ОЗУ меньше половины VRAM даёт штраф −25% к производительности.
-- Потребление: 30% в простое, до 100% под нагрузкой. Всё потреблённое превращается в тепло.
-- Выше 80°C начинается троттлинг, на 105°C аварийное отключение до остывания ниже 60°C.
-- Температура среды зависит от биома: в пустыне ДЦ греется сильнее, в снегах лучше.
-- Нет питания — ДЦ офлайн, модели недоступны, обучение на паузе.
-- Контроллер держит чанки ДЦ загруженными (можно выключить в конфиге).
+Mechanics:
+- Every DC block must be connected to a single controller, either directly or through cables.
+- The PSU limits a server's power: a weak PSU can't drive two TX-900s.
+- RAM below half of the VRAM gives a −25% performance penalty.
+- Power draw is 30% at idle and up to 100% under load. All of it turns into heat.
+- Throttling starts above 80°C. At 105°C the DC shuts down until it cools below 60°C.
+- Ambient temperature depends on the biome: a DC in the desert runs hotter, one in the snow runs cooler.
+- No power means the DC is offline, models are unavailable and training is paused.
+- The controller keeps the DC chunks loaded (can be turned off in the config).
 
-## Модели
+## Models
 
-В контроллере: название, база, эпохи, характер (системный промпт), до 3 книг с датасетом → «Обучить».
+In the controller set the name, base, epochs, personality (system prompt) and up to 3 dataset books, then press "Train".
 
-| База | Параметры | VRAM для обучения | VRAM для работы |
+| Base | Parameters | VRAM to train | VRAM to run |
 |---|---|---|---|
-| NGram (с нуля) | 0.01B | 0 | 0 |
-| Gemma 3 270M | 0.27B | 5 ГБ | 2 ГБ |
-| Qwen2.5 0.5B | 0.5B | 6 ГБ | 2 ГБ |
-| Qwen3 0.6B | 0.6B | 7 ГБ | 3 ГБ |
-| Qwen3.5 0.8B | 0.8B | 9 ГБ | 3 ГБ |
-| Gemma 3 1B | 1.0B | 10 ГБ | 3 ГБ |
+| NGram (from scratch) | 0.01B | 0 | 0 |
+| Gemma 3 270M | 0.27B | 5 GB | 2 GB |
+| Qwen2.5 0.5B | 0.5B | 6 GB | 2 GB |
+| Qwen3 0.6B | 0.6B | 7 GB | 3 GB |
+| Qwen3.5 0.8B | 0.8B | 9 GB | 3 GB |
+| Gemma 3 1B | 1.0B | 10 GB | 3 GB |
 
-Скорость обучения зависит от TFLOPS датацентра, видно график loss. Модель отвечает от своего имени и от имени вашей компании, знает датасет и характер.
+Training speed depends on the datacenter's TFLOPS, and you can watch the loss chart. The model answers under its own name and on behalf of your company, and it knows its dataset and personality.
 
-Список баз меняется в конфиге (`baseModels`), модели больше 1B мод не принимает.
+Note: Qwen and Gemma weights are not actually fine-tuned. Training is simulated (time, compute, VRAM, loss curve), and the personality and dataset go into the system prompt. Only the NGram base really learns from your books.
 
-## Нагрузка и очередь
+The list of bases can be changed in the config (`baseModels`). The mod rejects models larger than 1B.
 
-- Каждый запрос встаёт в очередь модели. Позиция видна в чате.
-- Одновременно выполняется столько запросов, сколько влезает в свободную VRAM (максимум 8 на ДЦ).
-- Скорость генерации = TFLOPS ДЦ / размер модели / число активных запросов. Два игрока одновременно — каждый получает вдвое медленнее, статус «Высокая нагрузка».
-- Очередь заполнена — ошибка 503 «сервер перегружен».
+## Load and queue
 
-## Браузер и сайты
+- Every request goes into the model's queue. Your position is shown in the chat.
+- As many requests run at once as fit into free VRAM (up to 8 per DC).
+- Generation speed = DC TFLOPS / model size / number of active requests. With two players at once each gets half the speed, and the status shows "Heavy load".
+- When the queue is full, you get a 503 "server overloaded" error.
 
-Открывается ноутбуком (предмет) или приложением **Browser** в телефоне Mobile Networks (появляется на главном экране автоматически, если мод установлен).
+## Browser and sites
 
-- **Seekr** — поисковик по всем AI-сайтам сервера.
-- **Консоль** — основать компанию, вывести выручку в изумрудах, модели, сайты, датацентры.
-- **Конструктор сайтов** — домен, название, слоган, описание, цвет, модель, чат/API вкл/выкл, инструменты, лимиты и тарифы.
-- **Кошелёк** — покупка кредитов за изумруды, подписки, ключи.
+Opened with the Laptop item or with the **Browser** app on a Mobile Networks phone (it appears on the home screen automatically when that mod is installed).
 
-Инструменты (function calling для Qwen/Gemma): игровое время, погода, инфо об игроке, игроки онлайн, калькулятор, статус датацентра.
+- **Seekr**: a search engine for every AI site on the server.
+- **Console**: found a company, withdraw revenue as emeralds, manage models, sites and datacenters.
+- **Site studio**: domain, title, tagline, description, color, model, chat/API on or off, tools, limits and plans.
+- **Wallet**: buy credits with emeralds, manage subscriptions and keys.
 
-## Монетизация
+Tools (function calling for Qwen/Gemma): game time, weather, player info, online players, calculator, datacenter status.
 
-- Бесплатный дневной лимит запросов на сайт.
-- Сверх лимита — оплата кредитами за каждое сообщение.
-- До 3 тарифов подписки: цена, срок в игровых днях, лимит в день (0 = безлимит).
-- API: оплата за 1K токенов.
-- Все деньги идут на баланс компании, владелец выводит их изумрудами.
+## Monetization
+
+- A free daily request limit per site.
+- Beyond the limit, every message costs credits.
+- Up to 3 subscription plans: price, duration in game days, daily limit (0 = unlimited).
+- API: billed per 1K tokens.
+- All money goes to the company balance, and the owner withdraws it as emeralds.
 
 ## API
 
-Настоящий HTTP API, совместимый с OpenAI (порт 8765 по умолчанию):
+A real HTTP API compatible with OpenAI (port 8765 by default):
 
 ```bash
-curl http://SERVER_IP:8765/v1/chat/completions -H "Authorization: Bearer sk-aic-..." -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"Привет"}]}'
+curl http://SERVER_IP:8765/v1/chat/completions -H "Authorization: Bearer sk-aic-..." -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-Ключ создаётся на странице сайта → «API-ключи». Подходит любой OpenAI-клиент (Python `openai`, LangChain и т.д.), если указать `base_url`.
+Create a key on the site page under "API keys". Any OpenAI client (Python `openai`, LangChain, etc.) works if you set `base_url`.
 
-## Команды
+## Commands
 
-- `/aicorp backend` — статус базовых моделей (скачана, запущена) и API.
-- `/aicorp credits <игрок> <кол-во>` — выдать кредиты (оператор).
+- `/aicorp backend`: status of the base models (downloaded, running) and the API.
+- `/aicorp credits <player> <amount>`: give credits (operators only).
 
-## Сборка
+## Building
 
 ```bash
 ./gradlew build
 ```
 
-Автотесты механик (датацентр, перегрев, питание, обучение, биллинг, очередь, HTTP API):
+Automated tests of the mechanics (datacenter, overheating, power, training, billing, queue, HTTP API):
 
 ```bash
 ./gradlew runGameTestServer
 ```
 
-## Лицензия
+## License
 
-GPL-3.0, см. [LICENSE](LICENSE).
+GPL-3.0, see [LICENSE](LICENSE).
