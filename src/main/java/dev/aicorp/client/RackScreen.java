@@ -8,32 +8,48 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 import static dev.aicorp.client.ClientHooks.t;
+import static dev.aicorp.client.ControllerScreen.*;
 
 public class RackScreen extends AbstractContainerScreen<RackMenu> {
     public RackScreen(RackMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
+        imageWidth = menu.rack.size > 4 ? 256 : 196;
         imageHeight = 188;
-        inventoryLabelY = 95;
+        inventoryLabelY = 97;
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, 0xFF1E1F26);
-        g.fill(x + 20, y + 14, x + 168, y + 98, 0xFF111217);
-        for (var s : menu.slots) ControllerScreen.slot(g, x + s.x, y + s.y, 0xFF3A3D48);
+        g.fill(x - 1, y - 1, x + imageWidth + 1, y + imageHeight + 1, LINE);
+        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
+        g.fill(x + 4, y + 14, x + imageWidth - 4, y + 96, PANEL);
+        for (var s : menu.slots) slot(g, x + s.x, y + s.y, s.index < menu.rack.size ? PANEL2 : 0xFF3A3D48);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, title, 8, 4, 0xFFFFFFFF, false);
-        g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, 0xFFAAAAAA, false);
-        for (int i = 0; i < 4; i++) {
-            var st = BladeItem.stats(menu.rack.blades.getStackInSlot(i));
-            int y = 18 + i * 20;
-            g.fill(160, y + 6, 164, y + 10, st == null ? 0xFF444444 : 0xFF22C55E);
-            g.drawString(font, st == null ? t("empty_bay") : String.format("%.0f TF · %d GB · %d FE/t", st.tflops(), st.vram(), st.power()), 46, y + 5, st == null ? 0xFF6B7280 : 0xFFE5E7EB, false);
+        g.drawString(font, title, 8, 4, TEXT, false);
+        g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, MUTED, false);
+        float tf = 0;
+        int vram = 0, power = 0;
+        for (int i = 0; i < menu.rack.size; i++) {
+            var s = menu.slots.get(i);
+            var st = BladeItem.stats(s.getItem());
+            int tx = s.x + 20, w = menu.rack.size > 4 ? 96 : 140;
+            g.fill(tx - 2, s.y + 1, tx, s.y + 15, st == null ? LINE : GREEN);
+            if (st == null) {
+                g.drawString(font, t("empty_bay"), tx + 2, s.y + 4, 0xFF6B7280, false);
+                continue;
+            }
+            tf += st.tflops();
+            vram += st.vram();
+            power += st.power();
+            g.drawString(font, font.plainSubstrByWidth(fmt(st.tflops()) + " TF · " + st.vram() + " GB", w), tx + 2, s.y, TEXT, false);
+            g.drawString(font, st.power() + " FE/t", tx + 2, s.y + 9, MUTED, false);
         }
+        var sum = fmt(tf) + " TF · " + vram + " GB · " + power + " FE/t";
+        g.drawString(font, sum, imageWidth - 8 - font.width(sum), inventoryLabelY, MUTED, false);
     }
 
     @Override

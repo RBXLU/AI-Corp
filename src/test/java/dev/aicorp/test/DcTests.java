@@ -160,7 +160,7 @@ public class DcTests {
         var gen = (GeneratorBE) h.getBlockEntity(new BlockPos(1, 1, 1));
         gen.fuel.setStackInSlot(0, new ItemStack(net.minecraft.world.item.Items.COAL, 2));
         var inlet = (InletBE) h.getBlockEntity(new BlockPos(2, 1, 1));
-        h.succeedWhen(() -> h.assertTrue(inlet.energy.getEnergyStored() >= 100 * GeneratorBE.RATE, "inlet charged " + inlet.energy.getEnergyStored()));
+        h.succeedWhen(() -> h.assertTrue(inlet.energy.getEnergyStored() >= 100 * gen.rate, "inlet charged " + inlet.energy.getEnergyStored()));
     }
 
     @GameTest(template = "empty", timeoutTicks = 1200)
@@ -225,6 +225,35 @@ public class DcTests {
                 })
                 .thenWaitUntil(() -> h.assertTrue(d.model(name).requests == 3, "waiting llama replies"))
                 .thenExecute(() -> AiCorp.LOG.info("Real model tokens: {}", d.model(name).tokens))
+                .thenSucceed();
+    }
+
+    @GameTest(template = "big", timeoutTicks = 400)
+    public static void bigDatacenter(GameTestHelper h) {
+        h.setBlock(1, 1, 2, Reg.CONTROLLER.get());
+        h.setBlock(2, 1, 2, Reg.CABLE.get());
+        var blade = blade(Reg.CHASSIS.get(), Reg.CPU_PRO.get(), Reg.RAM_64.get(), Reg.SSD.get(), Reg.PSU_2.get(), Reg.GPU_3.get(), Reg.GPU_3.get());
+        for (int x = 3; x <= 28; x++) {
+            h.setBlock(x, 1, 0, Reg.SUBSTATION.get());
+            ((InletBE) h.getBlockEntity(new BlockPos(x, 1, 0))).energy.set(50_000_000);
+            h.setBlock(x, 1, 4, Reg.TOWER.get());
+            for (int z = 1; z <= 3; z++) {
+                h.setBlock(x, 1, z, Reg.CABINET.get());
+                var r = (RackBE) h.getBlockEntity(new BlockPos(x, 1, z));
+                for (int i = 0; i < 8; i++) r.blades.setStackInSlot(i, blade.copy());
+            }
+        }
+        var dc = (ControllerBE) h.getBlockEntity(new BlockPos(1, 1, 2));
+        dc.setOwner(UUID.randomUUID());
+        h.startSequence()
+                .thenExecuteAfter(30, () -> {
+                    h.assertTrue(dc.blades == 624 && dc.maxJobs() == 1248, "blades " + dc.blades);
+                    h.assertTrue(dc.coolers == 26 && dc.coolingCap == 26 * 1200, "towers " + dc.coolers + " " + dc.coolingCap);
+                    h.assertTrue(dc.parts.get("substation") == 26 && dc.parts.get("server_cabinet") == 78, "parts " + dc.parts);
+                    h.assertTrue(dc.online(), "online, demand " + dc.demand + " got " + dc.got);
+                    h.setBlock(28, 1, 1, net.minecraft.world.level.block.Blocks.AIR);
+                })
+                .thenExecuteAfter(15, () -> h.assertTrue(dc.blades == 616, "rescan after removal: " + dc.blades))
                 .thenSucceed();
     }
 }

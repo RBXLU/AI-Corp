@@ -58,6 +58,33 @@ save(cs, 'block/cooler_side')
 cb = img(); noise(cb, (40, 110, 200), 8)
 for x in range(16): cb.putpixel((x, 7), (250, 204, 21, 255))
 save(cb, 'block/cable')
+# big datacenter blocks
+cf = img(); noise(cf, (24, 26, 32), 4); frame(cf, (16, 16, 20, 255), (90, 94, 104, 255))
+for y in range(2, 14, 2):
+    rect(cf, 2, y, 13, y, (40, 43, 52, 255))
+    for x in range(3, 13, 2): cf.putpixel((x, y), (34, 197, 94, 255) if random.random() > 0.25 else (59, 130, 246, 255))
+rect(cf, 7, 1, 8, 14, (14, 14, 18, 255)); save(cf, 'block/cabinet_front')
+tt = metal((120, 140, 155)); rect(tt, 2, 2, 13, 13, (20, 28, 36, 255))
+for k in range(3, 13):
+    tt.putpixel((k, 7), (170, 210, 235, 255)); tt.putpixel((7, k), (170, 210, 235, 255)); tt.putpixel((k, k), (120, 170, 200, 255)); tt.putpixel((15 - k, k), (120, 170, 200, 255))
+rect(tt, 6, 6, 9, 9, (220, 235, 245, 255)); save(tt, 'block/tower_top')
+ts = metal((120, 140, 155))
+for y in range(1, 15, 3): rect(ts, 1, y, 14, y + 1, (70, 95, 115, 255))
+rect(ts, 1, 13, 14, 14, (40, 110, 200, 255)); save(ts, 'block/tower_side')
+ss = metal((60, 62, 70))
+for k in range(-16, 16, 4):
+    for x in range(16):
+        y = x + k
+        if 0 <= y < 3: ss.putpixel((x, y), (250, 204, 21, 255))
+rect(ss, 4, 5, 11, 13, (25, 25, 30, 255)); rect(ss, 7, 6, 9, 8, (250, 204, 21, 255)); rect(ss, 6, 9, 8, 10, (250, 204, 21, 255)); rect(ss, 7, 11, 7, 12, (250, 204, 21, 255))
+save(ss, 'block/substation_front')
+for on in (False, True):
+    tb = metal((150, 150, 160)); rect(tb, 2, 2, 13, 13, (30, 30, 36, 255))
+    for a in range(12):
+        import math
+        x = int(7.5 + 5 * math.cos(a * math.pi / 6)); y = int(7.5 + 5 * math.sin(a * math.pi / 6))
+        tb.putpixel((x, y), (251, 146, 60, 255) if on else (90, 90, 100, 255))
+    rect(tb, 6, 6, 9, 9, (250, 204, 21, 255) if on else (60, 60, 66, 255)); save(tb, 'block/turbine_front' + ('_on' if on else ''))
 at = img(); noise(at, (120, 90, 60), 8); frame(at, (70, 50, 30, 255), (160, 120, 80, 255)); rect(at, 3, 3, 12, 12, (40, 80, 60, 255)); rect(at, 5, 5, 10, 10, (30, 30, 34, 255)); rect(at, 7, 7, 8, 8, (200, 160, 60, 255)); save(at, 'block/assembler_top')
 asd = metal(); rect(asd, 2, 3, 13, 5, (100, 90, 70, 255)); rect(asd, 3, 8, 5, 12, (200, 50, 50, 255)); rect(asd, 7, 8, 9, 12, (50, 120, 200, 255)); rect(asd, 11, 8, 12, 12, (230, 230, 230, 255)); save(asd, 'block/assembler_side')
 
@@ -108,6 +135,10 @@ for on in ('', '_on'):
     orient('generator' + on, 'aicorp:block/generator_front' + on)
 orient('server_rack', 'aicorp:block/rack_front', 'aicorp:block/rack_side', 'aicorp:block/rack_side')
 orient('power_inlet', 'aicorp:block/inlet_front')
+orient('server_cabinet', 'aicorp:block/cabinet_front', 'aicorp:block/rack_side', 'aicorp:block/rack_side')
+orient('substation', 'aicorp:block/substation_front')
+for on in ('', '_on'): orient('gas_turbine' + on, 'aicorp:block/turbine_front' + on)
+model('block/cooling_tower', {"parent": "minecraft:block/cube_column", "textures": {"end": "aicorp:block/tower_top", "side": "aicorp:block/tower_side"}})
 model('block/cooling_unit', {"parent": "minecraft:block/cube_column", "textures": {"end": "aicorp:block/cooler_top", "side": "aicorp:block/cooler_side"}})
 model('block/server_assembler', {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "aicorp:block/assembler_top", "bottom": "aicorp:block/machine_top", "side": "aicorp:block/assembler_side"}})
 model('block/cable_core', {"textures": {"particle": "aicorp:block/cable", "t": "aicorp:block/cable"}, "elements": [{"from": [5, 5, 5], "to": [11, 11, 11], "faces": {d: {"texture": "#t", "uv": [5, 5, 11, 11]} for d in ("north", "south", "east", "west", "up", "down")}}]})
@@ -123,13 +154,14 @@ def machine_state(name, on_model=True):
             v[f'facing={f},on={on}'] = {"model": m, "y": y} if y else {"model": m}
     json.dump({"variants": v}, open(f'{A}/blockstates/{name}.json', 'w'), indent=1)
 machine_state('dc_controller'); machine_state('generator'); machine_state('server_rack', False); machine_state('power_inlet', False)
-for n in ('cooling_unit', 'server_assembler'):
+machine_state('server_cabinet', False); machine_state('substation', False); machine_state('gas_turbine')
+for n in ('cooling_unit', 'server_assembler', 'cooling_tower'):
     json.dump({"variants": {"": {"model": f"aicorp:block/{n}"}}}, open(f'{A}/blockstates/{n}.json', 'w'))
 side = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
 mp = [{"apply": {"model": "aicorp:block/cable_core"}}] + [{"when": {d: "true"}, "apply": {"model": "aicorp:block/cable_side", **r}} for d, r in side.items()]
 json.dump({"multipart": mp}, open(f'{A}/blockstates/network_cable.json', 'w'), indent=1)
 
-BLOCKS = ['dc_controller', 'server_rack', 'power_inlet', 'generator', 'cooling_unit', 'network_cable', 'server_assembler']
+BLOCKS = ['dc_controller', 'server_rack', 'power_inlet', 'generator', 'cooling_unit', 'network_cable', 'server_assembler', 'server_cabinet', 'cooling_tower', 'substation', 'gas_turbine']
 for b in BLOCKS:
     if b != 'network_cable': model('item/' + b, {"parent": f"aicorp:block/{b}"})
 ITEMS = ['silicon_wafer', 'server_chassis', 'cpu_core8', 'cpu_core64', 'gpu_tx100', 'gpu_tx400', 'gpu_tx900', 'ram_16', 'ram_64', 'ssd', 'psu_800', 'psu_2000', 'server_blade', 'laptop']
@@ -169,4 +201,8 @@ shaped('power_inlet', ['ICI', 'CXC', 'ICI'], {'I': M('iron_ingot'), 'C': M('copp
 shaped('generator', ['ICI', 'IFI', 'IRI'], {'I': M('iron_ingot'), 'C': M('copper_block'), 'F': M('blast_furnace'), 'R': M('redstone')})
 shaped('server_assembler', ['WWW', 'ITI', 'I I'], {'W': C('silicon_wafer'), 'I': M('iron_ingot'), 'T': M('crafting_table')})
 shaped('laptop', ['GGG', 'GWG', 'IRI'], {'G': M('glass_pane'), 'W': C('silicon_wafer'), 'I': M('iron_ingot'), 'R': M('redstone')})
+shaped('server_cabinet', ['IRI', 'IDI', 'IRI'], {'I': M('iron_block'), 'R': C('server_rack'), 'D': M('diamond')})
+shaped('cooling_tower', ['UBU', 'BWB', 'UBU'], {'U': C('cooling_unit'), 'B': M('blue_ice'), 'W': M('water_bucket')})
+shaped('substation', ['ILI', 'PXP', 'ICI'], {'I': M('iron_block'), 'L': M('lightning_rod'), 'P': C('power_inlet'), 'X': M('redstone_block'), 'C': M('copper_block')})
+shaped('gas_turbine', ['ICI', 'GBG', 'IXI'], {'I': M('iron_block'), 'C': M('copper_block'), 'G': C('generator'), 'B': M('blaze_rod'), 'X': M('redstone_block')})
 print('ok')

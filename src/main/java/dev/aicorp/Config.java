@@ -12,7 +12,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue BASE_PORT, SLOTS, CONTEXT, GPU_LAYERS, MAX_TOKENS, TIMEOUT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> BASE_MODELS;
     public static final ModConfigSpec.BooleanValue API_ENABLED, CHUNK_LOADING;
-    public static final ModConfigSpec.IntValue API_PORT, CREDITS_PER_EMERALD;
+    public static final ModConfigSpec.IntValue API_PORT, CREDITS_PER_EMERALD, MAX_BLOCKS;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -40,6 +40,7 @@ public final class Config {
         API_PORT = b.defineInRange("port", 8765, 1024, 65000);
         b.pop().push("world");
         CHUNK_LOADING = b.comment("Datacenter controllers keep their chunks loaded").define("chunkLoading", true);
+        MAX_BLOCKS = b.comment("Max blocks (racks, cables, coolers...) in one datacenter network").defineInRange("maxBlocks", 65536, 64, 1_000_000);
         b.pop();
         SPEC = b.build();
     }

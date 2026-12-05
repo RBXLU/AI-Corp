@@ -1,39 +1,56 @@
 package dev.aicorp.client;
 
 import dev.aicorp.block.AssemblerMenu;
+import dev.aicorp.item.PartItem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 import static dev.aicorp.client.ClientHooks.t;
+import static dev.aicorp.client.ControllerScreen.*;
 
 public class AssemblerScreen extends AbstractContainerScreen<AssemblerMenu> {
     public AssemblerScreen(AssemblerMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        inventoryLabelY = 1000;
+        imageHeight = 196;
+        inventoryLabelY = 104;
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, 0xFF1E1F26);
-        for (var s : menu.slots) ControllerScreen.slot(g, x + s.x, y + s.y, s.index == 7 ? 0xFF2563EB : 0xFF3A3D48);
-        g.fill(x + 126, y + 39, x + 142, y + 41, 0xFF9CA3AF);
-        g.fill(x + 138, y + 36, x + 141, y + 44, 0xFF9CA3AF);
+        g.fill(x - 1, y - 1, x + imageWidth + 1, y + imageHeight + 1, LINE);
+        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
+        g.fill(x + 4, y + 14, x + imageWidth - 4, y + 64, PANEL);
+        g.fill(x + 4, y + 66, x + imageWidth - 4, y + 100, PANEL);
+        for (var s : menu.slots) slot(g, x + s.x, y + s.y, s.index == 7 ? 0xFF1E3A8A : 0xFF3A3D48);
+        g.fill(x + 126, y + 39, x + 142, y + 41, MUTED);
+        g.fill(x + 138, y + 36, x + 141, y + 44, MUTED);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, title, 8, 4, 0xFFFFFFFF, false);
+        g.drawString(font, title, 8, 4, TEXT, false);
+        g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, MUTED, false);
         for (int i = 0; i < 7; i++) {
             var s = menu.slots.get(i);
             if (!s.hasItem()) g.drawString(font, t("slot_" + AssemblerMenu.KINDS[i].name().toLowerCase()), s.x + 1, s.y + 5, 0xFF6B7280, false);
         }
+        int power = 0, vram = 0, ram = 0, psu = 0;
+        for (int i = 0; i < 7; i++) if (menu.in.getItem(i).getItem() instanceof PartItem p) {
+            power += p.power;
+            vram += p.vram;
+            ram += p.ram;
+            psu += p.psu;
+        }
         var r = AssemblerMenu.assemble(menu.in);
-        String line = r.error() != null ? t("asm_" + r.error()) : String.format("%.0f TFLOPS · %d GB VRAM · %d FE/t", r.stats().tflops(), r.stats().vram(), r.stats().power());
-        g.drawString(font, line, 8, 66, r.error() != null ? 0xFFF59E0B : 0xFF22C55E, false);
-        if (r.bottleneck()) g.drawString(font, t("asm_bottleneck"), 8, 75, 0xFFF59E0B, false);
+        var line = r.error() != null ? t("asm_" + r.error()) : String.format("%s TFLOPS · %d GB VRAM", fmt(r.stats().tflops()), r.stats().vram());
+        g.drawString(font, font.plainSubstrByWidth(line, 160), 8, 69, r.error() != null ? AMBER : GREEN, false);
+        g.drawString(font, t("asm_power", power, psu), 8, 80, MUTED, false);
+        bar(g, 118, 83, 50, psu > 0 ? power / (float) psu : power > 0 ? 1 : 0, psu > 0 && power <= psu ? GREEN : RED);
+        g.drawString(font, t("asm_ram", ram, vram / 2), 8, 90, MUTED, false);
+        bar(g, 118, 93, 50, vram > 0 ? ram / (vram / 2f) : ram > 0 ? 1 : 0, ram >= vram / 2 ? GREEN : AMBER);
     }
 
     @Override

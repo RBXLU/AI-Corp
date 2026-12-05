@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "UBU",
+  "BWB",
+  "UBU"
+ ],
+ "key": {
+  "U": {
+   "item": "aicorp:cooling_unit"
+  },
+  "B": {
+   "item": "minecraft:blue_ice"
+  },
+  "W": {
+   "item": "minecraft:water_bucket"
+  }
+ },
+ "result": {
+  "id": "aicorp:cooling_tower",
+  "count": 1
+ }
+}

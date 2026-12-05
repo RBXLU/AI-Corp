@@ -49,7 +49,7 @@ public class AssemblerMenu extends BaseMenu {
             }
         });
         own = 7;
-        playerInv(inv, 8, 84);
+        playerInv(inv, 8, 114);
     }
 
     public static Result assemble(Container c) {

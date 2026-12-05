@@ -35,15 +35,19 @@ public final class Reg {
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ControllerBE>> CONTROLLER_BE = be("controller", ControllerBE::new, () -> Reg.CONTROLLER);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RackBE>> RACK_BE = be("server_rack", RackBE::new, () -> Reg.RACK);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InletBE>> INLET_BE = be("power_inlet", InletBE::new, () -> Reg.INLET);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneratorBE>> GENERATOR_BE = be("generator", GeneratorBE::new, () -> Reg.GENERATOR);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RackBE>> RACK_BE = be("server_rack", RackBE::new, () -> Reg.RACK, () -> Reg.CABINET);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InletBE>> INLET_BE = be("power_inlet", InletBE::new, () -> Reg.INLET, () -> Reg.SUBSTATION);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneratorBE>> GENERATOR_BE = be("generator", GeneratorBE::new, () -> Reg.GENERATOR, () -> Reg.TURBINE);
 
     public static final DeferredHolder<Block, MachineBlock> CONTROLLER = block("dc_controller", () -> new MachineBlock(metal().lightLevel(s -> s.getValue(MachineBlock.ON) ? 7 : 0), CONTROLLER_BE));
     public static final DeferredHolder<Block, MachineBlock> RACK = block("server_rack", () -> new MachineBlock(metal().noOcclusion(), RACK_BE));
     public static final DeferredHolder<Block, MachineBlock> INLET = block("power_inlet", () -> new MachineBlock(metal(), INLET_BE));
     public static final DeferredHolder<Block, MachineBlock> GENERATOR = block("generator", () -> new MachineBlock(metal().lightLevel(s -> s.getValue(MachineBlock.ON) ? 12 : 0), GENERATOR_BE));
-    public static final DeferredHolder<Block, CoolerBlock> COOLER = block("cooling_unit", () -> new CoolerBlock(metal()));
+    public static final DeferredHolder<Block, CoolerBlock> COOLER = block("cooling_unit", () -> new CoolerBlock(metal(), 150, 20));
+    public static final DeferredHolder<Block, MachineBlock> CABINET = block("server_cabinet", () -> new MachineBlock(metal().noOcclusion(), RACK_BE));
+    public static final DeferredHolder<Block, CoolerBlock> TOWER = block("cooling_tower", () -> new CoolerBlock(metal(), 1200, 150));
+    public static final DeferredHolder<Block, MachineBlock> SUBSTATION = block("substation", () -> new MachineBlock(metal(), INLET_BE));
+    public static final DeferredHolder<Block, MachineBlock> TURBINE = block("gas_turbine", () -> new MachineBlock(metal().lightLevel(s -> s.getValue(MachineBlock.ON) ? 13 : 0), GENERATOR_BE));
     public static final DeferredHolder<Block, CableBlock> CABLE = block("network_cable", () -> new CableBlock(BlockBehaviour.Properties.of().strength(0.5f).sound(SoundType.WOOL)));
     public static final DeferredHolder<Block, AssemblerBlock> ASSEMBLER = block("server_assembler", () -> new AssemblerBlock(metal()));
 
@@ -83,9 +87,10 @@ public final class Reg {
         return b;
     }
 
+    @SafeVarargs
     static <T extends net.minecraft.world.level.block.entity.BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> be(
-            String name, BlockEntityType.BlockEntitySupplier<T> f, Supplier<Supplier<? extends Block>> block) {
-        return BE.register(name, () -> BlockEntityType.Builder.of(f, block.get().get()).build(null));
+            String name, BlockEntityType.BlockEntitySupplier<T> f, Supplier<Supplier<? extends Block>>... blocks) {
+        return BE.register(name, () -> BlockEntityType.Builder.of(f, java.util.Arrays.stream(blocks).map(b -> b.get().get()).toArray(Block[]::new)).build(null));
     }
 
     static DeferredItem<Item> part(String name, Kind k, float tf, int vram, int ram, int power, int psu) {

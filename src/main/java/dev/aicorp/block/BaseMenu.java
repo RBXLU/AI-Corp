@@ -9,12 +9,20 @@ import net.minecraft.world.item.ItemStack;
 
 public abstract class BaseMenu extends AbstractContainerMenu {
     protected int own;
+    public boolean showSlots = true;
 
     protected BaseMenu(MenuType<?> type, int id) { super(type, id); }
 
     protected void playerInv(Inventory inv, int x, int y) {
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, x + c * 18, y + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, x + c * 18, y + 58));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(slot(inv, c + r * 9 + 9, x + c * 18, y + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(slot(inv, c, x + c * 18, y + 58));
+    }
+
+    Slot slot(Inventory inv, int i, int x, int y) {
+        return new Slot(inv, i, x, y) {
+            @Override
+            public boolean isActive() { return showSlots; }
+        };
     }
 
     @Override

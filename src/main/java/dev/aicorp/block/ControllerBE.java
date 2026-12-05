@@ -31,7 +31,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import java.util.*;
 
 public class ControllerBE extends BlockEntity implements MenuProvider, MachineBlock.Ticking, MachineBlock.Owned, MachineBlock.HasItems {
-    public static final int MAX_BLOCKS = 4096, COOLER_FE = 20;
+    public static int VERSION;
     public UUID owner;
     public final ItemStackHandler books = new ItemStackHandler(3) {
         @Override
@@ -43,9 +43,12 @@ public class ControllerBE extends BlockEntity implements MenuProvider, MachineBl
     final List<BlockPos> racks = new ArrayList<>(), inlets = new ArrayList<>();
     final Set<Long> chunks = new HashSet<>();
     public float tflops, coolingCap, temp = -1, load, heat;
-    public int vram, ram, blades, maxPower, coolers, size, demand, got, usedVram, trainVram;
+    public int vram, ram, blades, maxPower, coolers, coolerFe, size, demand, got, usedVram, trainVram, seen = -1;
+    public final Map<String, Integer> parts = new TreeMap<>();
     public boolean powered, shutdown, conflict;
     public String training = "";
+    final float[][] hist = new float[3][120];
+    int histAt;
     long tick;
 
     public ControllerBE(BlockPos pos, BlockState s) { super(Reg.CONTROLLER_BE.get(), pos, s); }
@@ -61,6 +64,8 @@ public class ControllerBE extends BlockEntity implements MenuProvider, MachineBl
     public float throttle() { return temp < 80 ? 1 : Math.max(0.3f, 1 - (temp - 80) / 25f * 0.7f); }
 
     public float effTflops() { return online() ? tflops * throttle() : 0; }
+
+    public int maxJobs() { return Math.max(8, blades * 2); }
 
     public int freeVram() { return online() ? vram - trainVram - usedVram : 0; }
 
@@ -94,20 +99,24 @@ public class ControllerBE extends BlockEntity implements MenuProvider, MachineBl
         racks.clear();
         inlets.clear();
         tflops = coolingCap = 0;
-        vram = ram = blades = maxPower = coolers = 0;
+        vram = ram = blades = maxPower = coolers = coolerFe = 0;
         conflict = false;
+        parts.clear();
+        seen = VERSION;
+        int max = Config.MAX_BLOCKS.get();
         var seen = new HashSet<BlockPos>();
         var queue = new ArrayDeque<BlockPos>();
         var newChunks = new HashSet<Long>();
         queue.add(worldPosition);
         seen.add(worldPosition);
-        while (!queue.isEmpty() && seen.size() < MAX_BLOCKS) {
+        while (!queue.isEmpty() && seen.size() < max) {
             var p = queue.poll();
             newChunks.add(ChunkPos.asLong(p));
             var b = level.getBlockState(p).getBlock();
-            if (b == Reg.RACK.get()) racks.add(p);
-            else if (b == Reg.INLET.get()) inlets.add(p);
-            else if (b == Reg.COOLER.get()) { coolers++; coolingCap += CoolerBlock.capacity(level, p); }
+            parts.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath(), 1, Integer::sum);
+            if (b == Reg.RACK.get() || b == Reg.CABINET.get()) racks.add(p);
+            else if (b == Reg.INLET.get() || b == Reg.SUBSTATION.get()) inlets.add(p);
+            else if (b instanceof CoolerBlock cb) { coolers++; coolerFe += cb.fe; coolingCap += cb.capacity(level, p); }
             else if (b == Reg.CONTROLLER.get() && !p.equals(worldPosition)) conflict = true;
             for (var d : Direction.values()) {
                 var n = p.relative(d);
@@ -149,13 +158,13 @@ public class ControllerBE extends BlockEntity implements MenuProvider, MachineBl
 
     @Override
     public void serverTick() {
-        if (tick++ % 40 == 0) scan();
+        if (tick++ % 600 == 0 || seen != VERSION && tick % 10 == 0) scan();
         if (temp < 0) temp = ambient();
         float l = training.isEmpty() ? load : 1;
-        demand = blades == 0 ? 0 : (int) (maxPower * (0.3f + 0.7f * l)) + coolers * COOLER_FE;
+        demand = blades == 0 ? 0 : (int) (maxPower * (0.3f + 0.7f * l)) + coolerFe;
         got = demand > 0 ? pull(demand) : 0;
         powered = demand > 0 && got >= demand;
-        heat = powered ? demand - coolers * COOLER_FE : 0;
+        heat = powered ? demand - coolerFe : 0;
         float cool = powered ? coolingCap : coolingCap * 0.1f;
         float mass = 2000 + 800 * blades;
         temp += (heat - cool) / mass - (temp - ambient()) * 0.002f;
@@ -169,6 +178,12 @@ public class ControllerBE extends BlockEntity implements MenuProvider, MachineBl
             for (var p : ((ServerLevel) level).players()) {
                 if (p.containerMenu instanceof ControllerMenu m && m.dc == this) Net.send(p, "dc", st == null ? st = status(p) : st);
             }
+        }
+        if (tick % 20 == 0) {
+            hist[0][histAt] = temp;
+            hist[1][histAt] = training.isEmpty() ? load : 1;
+            hist[2][histAt] = demand;
+            histAt = (histAt + 1) % 120;
         }
         if (tick % 200 == 0) setChanged();
     }
@@ -199,6 +214,21 @@ public class ControllerBE extends BlockEntity implements MenuProvider, MachineBl
         o.addProperty("stored", stored());
         o.addProperty("inlets", inlets.size());
         o.addProperty("size", size);
+        o.addProperty("maxPower", maxPower);
+        o.addProperty("got", got);
+        o.addProperty("coolerFe", coolerFe);
+        o.addProperty("capacity", inlets.stream().mapToLong(p -> level.getBlockEntity(p) instanceof InletBE in ? in.energy.getMaxEnergyStored() : 0).sum());
+        var pj = new JsonObject();
+        parts.forEach(pj::addProperty);
+        o.add("parts", pj);
+        String[] names = {"histTemp", "histLoad", "histPower"};
+        for (int k = 0; k < 3; k++) {
+            var a = new JsonArray();
+            for (int i = 0; i < 120; i++) a.add(hist[k][(histAt + i) % 120]);
+            o.add(names[k], a);
+        }
+        o.addProperty("jobs", AiService.activeOn(key()));
+        o.addProperty("maxJobs", maxJobs());
         o.addProperty("load", training.isEmpty() ? load : 1);
         var models = new JsonArray();
         for (var m : data.s.models.values()) if (m.dc.equals(key())) models.add(AiService.modelJson(m));

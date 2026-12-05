@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ICI",
+  "GBG",
+  "IXI"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_block"
+  },
+  "C": {
+   "item": "minecraft:copper_block"
+  },
+  "G": {
+   "item": "aicorp:generator"
+  },
+  "B": {
+   "item": "minecraft:blaze_rod"
+  },
+  "X": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "id": "aicorp:gas_turbine",
+  "count": 1
+ }
+}

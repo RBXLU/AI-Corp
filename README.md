@@ -7,10 +7,12 @@ Run your own AI company: build a datacenter, assemble servers, train a model of 
 | ![](docs/01_phone_home.png) | ![](docs/04_chat.png) |
 | **Datacenter controller** | **Site studio** |
 | ![](docs/08_controller.png) | ![](docs/06_studio.png) |
+| **Hardware tab** | **Server cabinet** |
+| ![](docs/08b_hardware.png) | ![](docs/10_cabinet.png) |
 
 ## Installation
 
-1. Put `aicorp-neoforge-1.21.1-1.0.0.jar` into `mods/` (on the server and on every client).
+1. Put `aicorp-neoforge-1.21.1-1.1.0.jar` into `mods/` (on the server and on every client).
 2. Download llama.cpp: https://github.com/ggml-org/llama.cpp/releases (the archive for your OS contains `llama-server`).
 3. Set the path in `config/aicorp-common.toml`:
    ```toml
@@ -28,10 +30,14 @@ Without llama.cpp only the "NGram (from scratch)" base works: it trains right in
 |---|---|
 | Datacenter Controller | The brain of the DC: stats, model training, dataset books |
 | Server Rack | 4 slots for server blades |
+| Server Cabinet 42U | 8 slots for server blades |
 | Server Assembly Bench | Chassis + CPU + RAM + SSD + PSU + 1–2 GPUs → server |
-| Cooling Unit | Removes 150 heat/tick. Water nearby ×1.5, ice ×2, packed ice ×2.5, blue ice ×3 |
+| Cooling Unit | Removes 150 heat/tick and uses 20 FE/t. Water nearby ×1.5, ice ×2, packed ice ×2.5, blue ice ×3 |
+| Cooling Tower | Removes 1200 heat/tick and uses 150 FE/t, same bonuses |
 | Power Inlet | Accepts FE from the generator or any mod (Mekanism, Thermal, etc.) |
+| Substation | Power inlet for big DCs: 50M FE buffer, up to 1M FE/t |
 | Diesel Generator | Burns fuel and pushes 120 FE/t into adjacent blocks |
+| Gas Turbine | Burns fuel 10× faster and pushes 2400 FE/t |
 | Network Cable | Connects everything to the controller |
 
 Mechanics:
@@ -43,6 +49,9 @@ Mechanics:
 - Ambient temperature depends on the biome: a DC in the desert runs hotter, one in the snow runs cooler.
 - No power means the DC is offline, models are unavailable and training is paused.
 - The controller keeps the DC chunks loaded (can be turned off in the config).
+- A DC can have up to 65536 connected blocks (`maxBlocks` in the config, up to 1,000,000). Placing or breaking a block or a server is picked up within half a second.
+
+The controller has four tabs: an overview with compute, VRAM, power and temperature, 2-minute charts and warnings; a hardware tab with block counts and the power and cooling balance; the list of models; and the training form.
 
 ## Models
 
@@ -66,7 +75,7 @@ The list of bases can be changed in the config (`baseModels`). The mod rejects m
 ## Load and queue
 
 - Every request goes into the model's queue. Your position is shown in the chat.
-- As many requests run at once as fit into free VRAM (up to 8 per DC).
+- As many requests run at once as fit into free VRAM, up to 2 per server (at least 8 per DC).
 - Generation speed = DC TFLOPS / model size / number of active requests. With two players at once each gets half the speed, and the status shows "Heavy load".
 - When the queue is full, you get a 503 "server overloaded" error.
 

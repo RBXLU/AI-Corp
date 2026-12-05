@@ -16,9 +16,9 @@ public class RackMenu extends BaseMenu {
     public RackMenu(int id, Inventory inv, RackBE rack) {
         super(Reg.RACK_MENU.get(), id);
         this.rack = rack;
-        for (int i = 0; i < 4; i++) addSlot(new SlotItemHandler(rack.blades, i, 26, 18 + i * 20));
-        own = 4;
-        playerInv(inv, 8, 106);
+        for (int i = 0; i < rack.size; i++) addSlot(new SlotItemHandler(rack.blades, i, rack.size > 4 ? 8 + i / 4 * 124 : 26, 18 + i % 4 * 20));
+        own = rack.size;
+        playerInv(inv, rack.size > 4 ? 48 : 18, 106);
     }
 
     @Override

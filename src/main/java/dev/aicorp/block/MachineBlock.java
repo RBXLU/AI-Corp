@@ -92,7 +92,14 @@ public class MachineBlock extends BaseEntityBlock implements DcPart {
     }
 
     @Override
+    protected void onPlace(BlockState s, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(s, level, pos, old, moved);
+        if (!s.is(old.getBlock())) ControllerBE.VERSION++;
+    }
+
+    @Override
     protected void onRemove(BlockState s, Level level, BlockPos pos, BlockState ns, boolean moved) {
+        if (!s.is(ns.getBlock())) ControllerBE.VERSION++;
         if (!s.is(ns.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof ControllerBE c) c.release();
         if (!s.is(ns.getBlock()) && level.getBlockEntity(pos) instanceof HasItems h) {
             for (int i = 0; i < h.items().getSlots(); i++) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), h.items().getStackInSlot(i));

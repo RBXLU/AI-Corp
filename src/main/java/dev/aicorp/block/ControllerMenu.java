@@ -16,9 +16,12 @@ public class ControllerMenu extends BaseMenu {
     public ControllerMenu(int id, Inventory inv, ControllerBE dc) {
         super(Reg.CONTROLLER_MENU.get(), id);
         this.dc = dc;
-        for (int i = 0; i < 3; i++) addSlot(new SlotItemHandler(dc.books, i, 177 + i * 18, 117));
+        for (int i = 0; i < 3; i++) addSlot(new SlotItemHandler(dc.books, i, 177 + i * 18, 62) {
+            @Override
+            public boolean isActive() { return showSlots; }
+        });
         own = 3;
-        playerInv(inv, 173, 148);
+        playerInv(inv, 173, 144);
     }
 
     @Override

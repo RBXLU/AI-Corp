@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
@@ -42,5 +43,17 @@ public class CableBlock extends PipeBlock implements DcPart {
     @Override
     protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor level, BlockPos pos, BlockPos np) {
         return s.setValue(PROPERTY_BY_DIRECTION.get(d), n.getBlock() instanceof DcPart);
+    }
+
+    @Override
+    protected void onPlace(BlockState s, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(s, level, pos, old, moved);
+        if (!s.is(old.getBlock())) ControllerBE.VERSION++;
+    }
+
+    @Override
+    protected void onRemove(BlockState s, Level level, BlockPos pos, BlockState ns, boolean moved) {
+        super.onRemove(s, level, pos, ns, moved);
+        if (!s.is(ns.getBlock())) ControllerBE.VERSION++;
     }
 }

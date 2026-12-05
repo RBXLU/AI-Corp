@@ -9,7 +9,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class InletBE extends BlockEntity implements MachineBlock.Clickable {
-    public final Battery energy = new Battery(500_000, 10_000, 10_000) {
+    public final Battery energy;
+
+    public InletBE(BlockPos pos, BlockState s) {
+        super(Reg.INLET_BE.get(), pos, s);
+        int k = s.is(Reg.SUBSTATION.get()) ? 100 : 1;
+        energy = new Battery(500_000 * k, 10_000 * k, 10_000 * k) {
         @Override
         public int receiveEnergy(int max, boolean sim) {
             int r = super.receiveEnergy(max, sim);
@@ -17,8 +22,7 @@ public class InletBE extends BlockEntity implements MachineBlock.Clickable {
             return r;
         }
     };
-
-    public InletBE(BlockPos pos, BlockState s) { super(Reg.INLET_BE.get(), pos, s); }
+    }
 
     @Override
     public void click(ServerPlayer p) {

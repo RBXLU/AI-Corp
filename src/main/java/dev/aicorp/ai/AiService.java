@@ -17,6 +17,8 @@ public final class AiService {
     public static final Map<String, ControllerBE> CONTROLLERS = new HashMap<>();
     static final Map<String, Deque<Job>> QUEUES = new HashMap<>();
     static final List<Job> ACTIVE = new ArrayList<>();
+
+    public static long activeOn(String dc) { return ACTIVE.stream().filter(a -> dc.equals(a.dc)).count(); }
     static MinecraftServer server;
     static long ids, ticks;
 
@@ -369,7 +371,7 @@ public final class AiService {
                     if (ticks - j.created > 1200) { q.poll(); fail(j, "dc_offline"); continue; }
                     break;
                 }
-                if (dc.freeVram() < vramFor(m) || ACTIVE.stream().filter(a -> a.dc.equals(dc.key())).count() >= 8) break;
+                if (dc.freeVram() < vramFor(m) || activeOn(dc.key()) >= dc.maxJobs()) break;
                 q.poll();
                 launch(j, m, s, dc);
                 dc.usedVram += j.vram;

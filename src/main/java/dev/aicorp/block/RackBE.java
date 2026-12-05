@@ -20,7 +20,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RackBE extends BlockEntity implements MenuProvider, MachineBlock.HasItems {
-    public final ItemStackHandler blades = new ItemStackHandler(4) {
+    public final int size;
+    public final ItemStackHandler blades;
+
+    public RackBE(BlockPos pos, BlockState s) {
+        super(Reg.RACK_BE.get(), pos, s);
+        size = s.is(Reg.CABINET.get()) ? 8 : 4;
+        blades = new ItemStackHandler(size) {
         @Override
         public boolean isItemValid(int slot, ItemStack s) { return BladeItem.stats(s) != null; }
 
@@ -28,16 +34,18 @@ public class RackBE extends BlockEntity implements MenuProvider, MachineBlock.Ha
         public int getSlotLimit(int slot) { return 1; }
 
         @Override
-        protected void onContentsChanged(int slot) { setChanged(); }
+        protected void onContentsChanged(int slot) {
+            setChanged();
+            ControllerBE.VERSION++;
+        }
     };
-
-    public RackBE(BlockPos pos, BlockState s) { super(Reg.RACK_BE.get(), pos, s); }
+    }
 
     public ItemStackHandler items() { return blades; }
 
     public List<BladeStats> stats() {
         var l = new ArrayList<BladeStats>();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < size; i++) {
             var st = BladeItem.stats(blades.getStackInSlot(i));
             if (st != null) l.add(st);
         }
@@ -45,7 +53,7 @@ public class RackBE extends BlockEntity implements MenuProvider, MachineBlock.Ha
     }
 
     @Override
-    public Component getDisplayName() { return Component.translatable("block.aicorp.server_rack"); }
+    public Component getDisplayName() { return getBlockState().getBlock().getName(); }
 
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inv, Player p) { return new RackMenu(id, inv, this); }
@@ -54,5 +62,9 @@ public class RackBE extends BlockEntity implements MenuProvider, MachineBlock.Ha
     protected void saveAdditional(CompoundTag t, HolderLookup.Provider p) { t.put("blades", blades.serializeNBT(p)); }
 
     @Override
-    protected void loadAdditional(CompoundTag t, HolderLookup.Provider p) { blades.deserializeNBT(p, t.getCompound("blades")); }
+    protected void loadAdditional(CompoundTag t, HolderLookup.Provider p) {
+        var b = t.getCompound("blades");
+        b.putInt("Size", size);
+        blades.deserializeNBT(p, b);
+    }
 }

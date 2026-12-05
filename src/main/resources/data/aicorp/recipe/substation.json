@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ILI",
+  "PXP",
+  "ICI"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_block"
+  },
+  "L": {
+   "item": "minecraft:lightning_rod"
+  },
+  "P": {
+   "item": "aicorp:power_inlet"
+  },
+  "X": {
+   "item": "minecraft:redstone_block"
+  },
+  "C": {
+   "item": "minecraft:copper_block"
+  }
+ },
+ "result": {
+  "id": "aicorp:substation",
+  "count": 1
+ }
+}

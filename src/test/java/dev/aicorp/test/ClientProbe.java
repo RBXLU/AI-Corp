@@ -76,7 +76,11 @@ public class ClientProbe {
                     dcPos = sp.blockPosition().offset(3, 0, 0);
                     lvl.setBlockAndUpdate(dcPos, Reg.CONTROLLER.get().defaultBlockState());
                     lvl.setBlockAndUpdate(dcPos.east(), Reg.RACK.get().defaultBlockState());
-                    lvl.setBlockAndUpdate(dcPos.east(2), Reg.RACK.get().defaultBlockState());
+                    lvl.setBlockAndUpdate(dcPos.east(2), Reg.CABINET.get().defaultBlockState());
+                    lvl.setBlockAndUpdate(dcPos.east(2).south(), Reg.TOWER.get().defaultBlockState());
+                    lvl.setBlockAndUpdate(dcPos.east(2).north(), Reg.SUBSTATION.get().defaultBlockState());
+                    lvl.setBlockAndUpdate(dcPos.east(2).north(2), Reg.TURBINE.get().defaultBlockState());
+                    lvl.setBlockAndUpdate(dcPos.south(3), Reg.ASSEMBLER.get().defaultBlockState());
                     lvl.setBlockAndUpdate(dcPos.south(), Reg.COOLER.get().defaultBlockState());
                     lvl.setBlockAndUpdate(dcPos.north(), Reg.INLET.get().defaultBlockState());
                     lvl.setBlockAndUpdate(dcPos.north().north(), Reg.GENERATOR.get().defaultBlockState());
@@ -84,9 +88,10 @@ public class ClientProbe {
                     lvl.setBlockAndUpdate(dcPos.above().east(), Reg.CABLE.get().defaultBlockState());
                     for (var r : List.of(dcPos.east(), dcPos.east(2))) {
                         var rack = (RackBE) lvl.getBlockEntity(r);
-                        for (int i = 0; i < 2; i++) rack.blades.setStackInSlot(i, DcTests.blade(Reg.CHASSIS.get(), Reg.CPU_PRO.get(), Reg.RAM_64.get(), Reg.SSD.get(), Reg.PSU_2.get(), Reg.GPU_2.get(), Reg.GPU_2.get()));
+                        for (int i = 0; i < (rack.size > 4 ? 6 : 2); i++) rack.blades.setStackInSlot(i, DcTests.blade(Reg.CHASSIS.get(), Reg.CPU_PRO.get(), Reg.RAM_64.get(), Reg.SSD.get(), Reg.PSU_2.get(), Reg.GPU_2.get(), Reg.GPU_2.get()));
                     }
                     ((InletBE) lvl.getBlockEntity(dcPos.north())).energy.set(500_000);
+                    ((InletBE) lvl.getBlockEntity(dcPos.east(2).north())).energy.set(30_000_000);
                     var dc = (ControllerBE) lvl.getBlockEntity(dcPos);
                     dc.setOwner(sp.getUUID());
                     var d = AiData.get(server);
@@ -145,8 +150,6 @@ public class ClientProbe {
                 case 210 -> shot("03_site");
                 case 220 -> {
                     ((BrowserScreen) mc.screen).go("steve.ai/chat");
-                    ClientHooks.send("steve.ai", "Hello?");
-                    ClientHooks.pending("steve.ai").status = "error";
                     sendChat("Hi! Who are you and who made you?");
                 }
                 case 222 -> sendChat("What is 17*23?");
@@ -159,9 +162,25 @@ public class ClientProbe {
                 case 720 -> shot("07_api");
                 case 730 -> { mc.setScreen(null); server.execute(() -> { var sp = server.getPlayerList().getPlayers().get(0); sp.openMenu((ControllerBE) sp.serverLevel().getBlockEntity(dcPos), dcPos); }); }
                 case 780 -> shot("08_controller");
-                case 790 -> { mc.setScreen(null); mc.player.setXRot(20); mc.player.setYRot(-60); }
-                case 830 -> shot("09_world");
-                case 860 -> mc.stop();
+                case 785 -> call(mc.screen, "setTab", new Class[]{int.class}, 1);
+                case 800 -> shot("08b_hardware");
+                case 805 -> call(mc.screen, "setTab", new Class[]{int.class}, 2);
+                case 820 -> shot("08c_models");
+                case 825 -> call(mc.screen, "setTab", new Class[]{int.class}, 3);
+                case 840 -> shot("08d_train");
+                case 845 -> { mc.setScreen(null); server.execute(() -> { var sp = server.getPlayerList().getPlayers().get(0); sp.openMenu((RackBE) sp.serverLevel().getBlockEntity(dcPos.east(2)), dcPos.east(2)); }); }
+                case 880 -> shot("10_cabinet");
+                case 885 -> { mc.setScreen(null); server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayers().get(0);
+                    var p = dcPos.south(3);
+                    sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new dev.aicorp.block.AssemblerMenu(id, inv, net.minecraft.world.inventory.ContainerLevelAccess.create(sp.serverLevel(), p)), net.minecraft.network.chat.Component.translatable("block.aicorp.server_assembler")));
+                    var parts = List.of(Reg.CHASSIS.get(), Reg.CPU_PRO.get(), Reg.RAM_64.get(), Reg.SSD.get(), Reg.PSU_2.get(), Reg.GPU_3.get(), Reg.GPU_3.get());
+                    for (int i = 0; i < 7; i++) sp.containerMenu.getSlot(i).set(new net.minecraft.world.item.ItemStack(parts.get(i)));
+                }); }
+                case 920 -> shot("11_assembler");
+                case 925 -> { mc.setScreen(null); mc.player.setXRot(25); mc.player.setYRot(-50); }
+                case 960 -> shot("09_world");
+                case 990 -> mc.stop();
                 default -> {}
             }
         } catch (Exception ex) {
