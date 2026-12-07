@@ -92,6 +92,12 @@ public class ClientProbe {
                     }
                     ((InletBE) lvl.getBlockEntity(dcPos.north())).energy.set(500_000);
                     ((InletBE) lvl.getBlockEntity(dcPos.east(2).north())).energy.set(30_000_000);
+                    var show = List.of(Reg.RACK, Reg.CABINET, Reg.GENERATOR, Reg.TURBINE, Reg.INLET, Reg.SUBSTATION, Reg.COOLER, Reg.TOWER, Reg.ASSEMBLER);
+                    for (int i = 0; i < show.size(); i++) {
+                        var p = dcPos.offset(i - 4, 0, -7);
+                        lvl.setBlockAndUpdate(p, show.get(i).get().defaultBlockState());
+                        if (lvl.getBlockEntity(p) instanceof dev.aicorp.block.GeneratorBE g) g.fuel.setStackInSlot(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL_BLOCK, 64));
+                    }
                     var dc = (ControllerBE) lvl.getBlockEntity(dcPos);
                     dc.setOwner(sp.getUUID());
                     var d = AiData.get(server);
@@ -178,9 +184,13 @@ public class ClientProbe {
                     for (int i = 0; i < 7; i++) sp.containerMenu.getSlot(i).set(new net.minecraft.world.item.ItemStack(parts.get(i)));
                 }); }
                 case 920 -> shot("11_assembler");
-                case 925 -> { mc.setScreen(null); mc.player.setXRot(25); mc.player.setYRot(-50); }
+                case 925 -> { mc.setScreen(null); server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(dcPos.getX() + 0.5, dcPos.getY() + 0.6, dcPos.getZ() - 11.2)); }
+                case 935 -> { mc.player.setXRot(18); mc.player.setYRot(0); mc.options.hideGui = true; }
                 case 960 -> shot("09_world");
-                case 990 -> mc.stop();
+                case 965 -> { mc.player.setXRot(35); mc.player.setYRot(180); server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(dcPos.getX() + 1.5, dcPos.getY() + 2.5, dcPos.getZ() + 3.5)); }
+                case 985 -> { mc.player.setXRot(35); mc.player.setYRot(180); }
+                case 1000 -> shot("12_dc");
+                case 1020 -> mc.stop();
                 default -> {}
             }
         } catch (Exception ex) {
