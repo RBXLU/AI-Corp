@@ -14,7 +14,7 @@ Run your own AI company: build a datacenter, assemble servers, train a model of 
 
 ## Installation
 
-1. Put `aicorp-neoforge-1.21.1-1.1.1.jar` into `mods/` (on the server and on every client).
+1. Put `aicorp-neoforge-1.21.1-1.1.2.jar` into `mods/` (on the server and on every client).
 2. Download llama.cpp: https://github.com/ggml-org/llama.cpp/releases (the archive for your OS contains `llama-server`).
 3. Set the path in `config/aicorp-common.toml`:
    ```toml
@@ -54,6 +54,23 @@ Mechanics:
 - A DC can have up to 65536 connected blocks (`maxBlocks` in the config, up to 1,000,000). Placing or breaking a block or a server is picked up within half a second.
 
 The controller has four tabs: an overview with compute, VRAM, power and temperature, 2-minute charts and warnings; a hardware tab with block counts and the power and cooling balance; the list of models; and the training form.
+
+## Ready-made datacenter
+
+![Inside the datacenter](docs/14_schem_in.png)
+
+A 13×5×7 building with every block: 4 server cabinets and 2 racks (40 servers), 5 cooling towers over water and 2 cooling units, 4 gas turbines with 2 substations, 2 diesel generators with power inlets, cables, a controller and an assembly bench.
+
+With 40 servers at 225 FE/t it is balanced: peak draw 9790 FE/t against 9840 FE/t of generation, 9300 cooling against 9000 heat.
+
+Place it with a vanilla command (needs cheats):
+
+```
+/place template aicorp:datacenter ~ ~ ~
+/place template aicorp:datacenter_full ~ ~ ~
+```
+
+`datacenter` has empty cabinets and no fuel. `datacenter_full` comes with servers and coal blocks in every turbine and generator. The same builds are in [`schematics/`](schematics): `.nbt` for a structure block, `.schem` for WorldEdit and Litematica.
 
 ## Models
 

@@ -190,7 +190,17 @@ public class ClientProbe {
                 case 965 -> { mc.player.setXRot(35); mc.player.setYRot(180); server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(dcPos.getX() + 1.5, dcPos.getY() + 2.5, dcPos.getZ() + 3.5)); }
                 case 985 -> { mc.player.setXRot(35); mc.player.setYRot(180); }
                 case 1000 -> shot("12_dc");
-                case 1020 -> mc.stop();
+                case 1005 -> server.execute(() -> {
+                    var o = dcPos.offset(-6, -1, -26);
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "place template aicorp:datacenter_full " + o.getX() + " " + o.getY() + " " + o.getZ());
+                    server.getPlayerList().getPlayers().get(0).teleportTo(o.getX() + 13.5, o.getY() + 3, o.getZ() + 13.5);
+                });
+                case 1015 -> { mc.player.setYRot(135); mc.player.setXRot(18); }
+                case 1050 -> shot("13_schem_out");
+                case 1055 -> server.execute(() -> { var o = dcPos.offset(-6, -1, -26); server.getPlayerList().getPlayers().get(0).teleportTo(o.getX() + 6.5, o.getY() + 1, o.getZ() + 5.6); });
+                case 1065 -> { mc.player.setYRot(180); mc.player.setXRot(12); }
+                case 1110 -> shot("14_schem_in");
+                case 1130 -> mc.stop();
                 default -> {}
             }
         } catch (Exception ex) {
