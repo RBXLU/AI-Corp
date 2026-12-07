@@ -342,7 +342,7 @@ public final class Actions {
     static String cut(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, n) : s; }
 
     static String train(ServerPlayer p, AiData d, JsonObject a) {
-        var pos = BlockPos.of(n(a, "pos"));
+        var pos = BlockPos.of(a.has("pos") ? a.get("pos").getAsLong() : 0);
         if (!(p.level().getBlockEntity(pos) instanceof ControllerBE dc) || p.distanceToSqr(pos.getCenter()) > 100) return "no_dc";
         if (dc.owner != null && !dc.owner.equals(p.getUUID()) && !p.hasPermissions(2)) return "not_owner";
         if (d.company(p.getUUID()) == null) return "need_company";

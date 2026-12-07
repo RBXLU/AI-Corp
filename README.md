@@ -14,7 +14,7 @@ Run your own AI company: build a datacenter, assemble servers, train a model of 
 
 ## Installation
 
-1. Put `aicorp-neoforge-1.21.1-1.1.2.jar` into `mods/` (on the server and on every client).
+1. Put `aicorp-neoforge-1.21.1-1.1.3.jar` into `mods/` (on the server and on every client).
 2. Download llama.cpp: https://github.com/ggml-org/llama.cpp/releases (the archive for your OS contains `llama-server`).
 3. Set the path in `config/aicorp-common.toml`:
    ```toml
